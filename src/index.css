@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #070b14;
+  color: #dde4f3;
+  -webkit-font-smoothing: antialiased;
+}
+
+.leaflet-container {
+  background: #0b1120;
+  font-family: 'Inter', sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0f1626;
+  color: #dde4f3;
+  border: 1px solid #1c2845;
+  border-radius: 8px;
+}
+
+.leaflet-popup-tip {
+  background: #0f1626;
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 17, 32, 0.7) !important;
+  color: #5a6a92 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #8a9abf !important;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0b1120; }
+::-webkit-scrollbar-thumb { background: #273456; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4869; }

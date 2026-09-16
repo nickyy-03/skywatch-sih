@@ -1,0 +1,23 @@
+import { ArrowLeft, BellRing, CheckCircle2, MapPin, Phone, ShieldAlert, Trash2, Waves, Flame, Mountain } from 'lucide-react'
+import type { Region, RiskAssessment } from '../lib/supabase'
+import type { LocalRegistration } from './RegistrationModal'
+
+type Props = { registrations: LocalRegistration[]; regions: Region[]; risks: Record<string, RiskAssessment>; onDemoAlert: (registration: LocalRegistration) => void; onRemove: (id: string) => void; onBack: () => void }
+
+const labels: Record<string, { label: string; icon: typeof Waves }> = { flood: { label: 'Flood', icon: Waves }, fire: { label: 'Fire', icon: Flame }, landslide: { label: 'Landslide', icon: Mountain } }
+
+export default function MonitoringPanel({ registrations, regions, risks, onDemoAlert, onRemove, onBack }: Props) {
+  return <div className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+    <div className="max-h-[88vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl">
+      <div className="flex items-center justify-between border-b border-ink-700 px-6 py-4"><div className="flex items-center gap-3"><button onClick={onBack} className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-xs font-medium text-ink-300 transition hover:bg-ink-800 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Back to Map</button><div><h2 className="text-lg font-semibold text-ink-100">My Monitoring</h2><p className="text-xs text-ink-400">Registered locations and disaster alerts</p></div></div><div className="rounded-lg bg-green-500/10 px-3 py-1.5 text-xs text-green-400"><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> Monitoring Active</div></div>
+      <div className="max-h-[calc(88vh-72px)] overflow-y-auto p-6">
+        {registrations.length === 0 ? <div className="rounded-xl border border-dashed border-ink-700 p-10 text-center"><ShieldAlert className="mx-auto mb-3 h-8 w-8 text-ink-500" /><p className="text-sm text-ink-300">No locations registered yet.</p><p className="mt-1 text-xs text-ink-500">Use Register to start monitoring a location.</p></div> : <div className="grid gap-4 md:grid-cols-2">{registrations.map((reg) => { const region = regions.find(r => r.id === reg.regionId); const risk = risks[reg.regionId]; const severe = risk?.risk_level === 'severe'; return <div key={reg.id} className="rounded-xl border border-ink-700 bg-ink-850 p-4">
+          <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-ink-100">{reg.name}</h3><div className="mt-1 flex items-center gap-1 text-xs text-ink-400"><MapPin className="h-3.5 w-3.5" />{region?.name ?? 'Unknown location'}{region ? ` — ${region.district}` : ''}</div><div className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Phone className="h-3 w-3" />{reg.phone.replace(/(\+?\d{2})\d{6}(\d{3})/, '$1******$2')}</div></div><span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${severe ? 'bg-red-500/15 text-red-400' : 'bg-green-500/10 text-green-400'}`}>{severe ? 'HIGH ALERT' : 'MONITORING'}</span></div>
+          <div className="mt-4 flex flex-wrap gap-2">{reg.hazards.map(h => { const item = labels[h]; const Icon = item?.icon; return <span key={h} className="inline-flex items-center gap-1 rounded-md bg-ink-800 px-2 py-1 text-[11px] text-ink-300">{Icon && <Icon className="h-3 w-3" />}{item?.label ?? h}</span> })}</div>
+          <div className="mt-4 rounded-lg border border-ink-700 bg-ink-900/60 p-3"><div className="flex items-center justify-between"><span className="text-xs text-ink-400">Current regional risk</span><span className="text-sm font-semibold text-ink-100">{risk?.risk_score ?? 0}%</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-700"><div className={`h-full ${severe ? 'bg-red-500' : 'bg-sky-500'}`} style={{ width: `${Math.min(risk?.risk_score ?? 0, 100)}%` }} /></div><div className="mt-1 text-[10px] uppercase text-ink-500">{risk?.risk_level ?? 'No current assessment'}</div></div>
+          <div className="mt-4 flex gap-2"><button onClick={() => onDemoAlert(reg)} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300 hover:bg-red-500/20"><BellRing className="h-3.5 w-3.5" /> Send Demo Alert</button><button onClick={() => onRemove(reg.id)} className="rounded-lg border border-ink-700 px-3 py-2 text-ink-400 hover:bg-ink-800 hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button></div>
+        </div> })}</div>}
+      </div>
+    </div>
+  </div>
+}
